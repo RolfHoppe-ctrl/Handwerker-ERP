@@ -1,0 +1,4 @@
+[
+  {"id": 1, "name": "Cordes & Graefe", "street": "Lieferweg 3", "zip": "11111", "city": "Lieferstadt", "email": "vertrieb@gconlineplus.de", "phone": "+49 111 222333", "website": "https://www.gconlineplus.de"},
+  {"id": 2, "name": "BauMarkt Nord", "street": "Baumarktstraße 10", "zip": "22222", "city": "Baumarktstadt", "email": "service@baumarktnord.de", "phone": "+49 222 333444"}
+]

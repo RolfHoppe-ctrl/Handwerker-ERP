@@ -1,0 +1,12 @@
+[
+  {"id": "GG-1001", "supplier": "Cordes & Graefe", "name": "Zement CEM I 42,5R", "unit": "Sack", "price": 6.50, "category": "Baustoffe", "supplierUrl": "https://www.gconlineplus.de"},
+  {"id": "GG-1002", "supplier": "Cordes & Graefe", "name": "Fliesenleger Spachtelmasse", "unit": "Eimer", "price": 18.90, "category": "Baustoffe", "supplierUrl": "https://www.gconlineplus.de"},
+  {"id": "GG-1003", "supplier": "Cordes & Graefe", "name": "Installationsrohr 3/4 Zoll", "unit": "Stück", "price": 4.20, "category": "Sanitär", "supplierUrl": "https://www.gconlineplus.de"},
+  {"id": "GG-1004", "supplier": "Cordes & Graefe", "name": "NYM-J 3x1.5 Elektrokabel", "unit": "Meter", "price": 1.20, "category": "Elektro", "supplierUrl": "https://www.gconlineplus.de"},
+  {"id": "GG-1005", "supplier": "Cordes & Graefe", "name": "Unterputzdose 68mm", "unit": "Stück", "price": 1.75, "category": "Elektro", "supplierUrl": "https://www.gconlineplus.de"},
+  {"id": "GG-1006", "supplier": "Cordes & Graefe", "name": "Schraubfundament 10x120", "unit": "Stück", "price": 2.80, "category": "Baustoffe", "supplierUrl": "https://www.gconlineplus.de"},
+  {"id": "GG-1007", "supplier": "Cordes & Graefe", "name": "Feuchtraum-Außenputz 25kg", "unit": "Sack", "price": 21.50, "category": "Sanitär", "supplierUrl": "https://www.gconlineplus.de"},
+  {"id": "GG-1008", "supplier": "Cordes & Graefe", "name": "Rohrschelle Edelstahl 20mm", "unit": "Stück", "price": 0.95, "category": "Sanitär", "supplierUrl": "https://www.gconlineplus.de"},
+  {"id": "GG-1009", "supplier": "Cordes & Graefe", "name": "LED-Strahler 7W", "unit": "Stück", "price": 12.90, "category": "Elektro", "supplierUrl": "https://www.gconlineplus.de"},
+  {"id": "GG-1010", "supplier": "Cordes & Graefe", "name": "PVC-Isolierband 19mm", "unit": "Rolle", "price": 2.40, "category": "Elektro", "supplierUrl": "https://www.gconlineplus.de"}
+]

@@ -1,0 +1,23 @@
+{
+  "customers": [
+    {"id": 1, "name": "Müller Bau GmbH", "address": "Hauptstr. 12, 12345 Musterstadt", "email": "info@muellerbau.de", "phone": "+49 123 456789"},
+    {"id": 2, "name": "Schmidt Elektroinstallation", "address": "Am Markt 5, 54321 Beispielstadt", "email": "kontakt@schmidtelektro.de", "phone": "+49 987 654321"}
+  ],
+  "suppliers": [
+    {"id": 1, "name": "Cordes & Graefe", "address": "Lieferweg 3, 11111 Lieferstadt", "email": "vertrieb@gconlineplus.de", "phone": "+49 111 222333", "website": "https://www.gconlineplus.de"},
+    {"id": 2, "name": "BauMarkt Nord", "address": "Baumarktstraße 10, 22222 Baumarktstadt", "email": "service@baumarktnord.de", "phone": "+49 222 333444"}
+  ],
+  "accounts": [
+    {"id": 1, "name": "Betriebskonto", "iban": "DE89 3704 0044 0532 0130 00", "bic": "COBADEFFXXX"},
+    {"id": 2, "name": "Kasse Handwerk", "iban": "DE12 2004 0044 0532 0130 01", "bic": "COBADEFFXXX"}
+  ],
+  "addresses": [
+    {"id": 1, "type": "customer", "label": "Müller Bau GmbH", "street": "Hauptstr. 12", "city": "Musterstadt", "zip": "12345"},
+    {"id": 2, "type": "supplier", "label": "Cordes & Graefe", "street": "Lieferweg 3", "city": "Lieferstadt", "zip": "11111"}
+  ],
+  "articleCategories": [
+    {"id": 1, "name": "Baustoffe"},
+    {"id": 2, "name": "Elektro"},
+    {"id": 3, "name": "Sanitär"}
+  ]
+}

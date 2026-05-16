@@ -1,0 +1,14 @@
+{
+  "name": "handwerker-erp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ERP-System für Handwerker: Rechnungen, Buchführung, Lieferscheine, Lagerbestand und Tourenplanung.",
+  "scripts": {
+    "dev": "cd src/backend && npm run dev",
+    "start": "cd src/backend && npm run start",
+    "lint": "cd src/backend && npm run lint"
+  },
+  "workspaces": [
+    "src/backend"
+  ]
+}

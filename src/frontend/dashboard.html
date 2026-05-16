@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoppe.home Handwerker Portal – Rolf den Elektriker</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+      <div class="logo">
+        <h2>Hoppe.home Handwerker Portal</h2>
+        <p class="tagline">Rolf's Meister Portal</p>
+      </div>
+      <ul class="nav-menu">
+        <li><a href="#dashboard" class="nav-link active" data-view="dashboard">Dashboard</a></li>
+        <li><a href="#requests" class="nav-link" data-view="requests">Anfragen</a></li>
+        <li><a href="#projects" class="nav-link" data-view="projects">Projekte</a></li>
+        <li><a href="#offers" class="nav-link" data-view="offers">Angebote</a></li>
+        <li><a href="#orders" class="nav-link" data-view="orders">Aufträge</a></li>
+        <li><a href="#customers" class="nav-link" data-view="customers">Kunden</a></li>
+        <li><a href="#suppliers" class="nav-link" data-view="suppliers">Lieferanten</a></li>
+        <li><a href="#execution" class="nav-link" data-view="execution">Ausführung</a></li>
+        <li><a href="#material" class="nav-link" data-view="material">Material & Lager</a></li>
+        <li><a href="#invoices" class="nav-link" data-view="invoices">Rechnungen</a></li>
+        <li><a href="#accounting" class="nav-link" data-view="accounting">Buchhaltung</a></li>
+        <li><a href="#catalog" class="nav-link" data-view="catalog">Produktkatalog</a></li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Dashboard View -->
+      <div id="dashboard" class="view active">
+        <h1>Dashboard</h1>
+        <div class="dashboard-grid">
+          <div class="card metric">
+            <h3>Offene Anfragen</h3>
+            <p class="value" id="openRequests">0</p>
+          </div>
+          <div class="card metric">
+            <h3>Aktive Projekte</h3>
+            <p class="value" id="activeProjects">0</p>
+          </div>
+          <div class="card metric">
+            <h3>Heute fällige Touren</h3>
+            <p class="value" id="todayTours">0</p>
+          </div>
+          <div class="card metric">
+            <h3>Ausstehende Forderungen</h3>
+            <p class="value currency" id="openDemands">€0</p>
+          </div>
+        </div>
+
+        <div class="dashboard-workflow">
+          <h2>Workflow-Status</h2>
+          <div class="workflow-timeline">
+            <div class="workflow-step">
+              <div class="step-icon">📋</div>
+              <div class="step-label">Anfrage</div>
+              <div class="step-count" id="count-requests">0</div>
+            </div>
+            <div class="workflow-arrow">→</div>
+            <div class="workflow-step">
+              <div class="step-icon">📐</div>
+              <div class="step-label">Ausarbeitung</div>
+              <div class="step-count" id="count-projects">0</div>
+            </div>
+            <div class="workflow-arrow">→</div>
+            <div class="workflow-step">
+              <div class="step-icon">💰</div>
+              <div class="step-label">Angebot</div>
+              <div class="step-count" id="count-offers">0</div>
+            </div>
+            <div class="workflow-arrow">→</div>
+            <div class="workflow-step">
+              <div class="step-icon">✅</div>
+              <div class="step-label">Auftrag</div>
+              <div class="step-count" id="count-orders">0</div>
+            </div>
+            <div class="workflow-arrow">→</div>
+            <div class="workflow-step">
+              <div class="step-icon">🚀</div>
+              <div class="step-label">Ausführung</div>
+              <div class="step-count" id="count-execution">0</div>
+            </div>
+            <div class="workflow-arrow">→</div>
+            <div class="workflow-step">
+              <div class="step-icon">💳</div>
+              <div class="step-label">Rechnung</div>
+              <div class="step-count" id="count-invoices">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-quick-actions">
+          <h2>Schnellaktionen</h2>
+          <button class="btn btn-primary" onclick="openView('requests')">+ Neue Anfrage</button>
+          <button class="btn btn-secondary" onclick="openView('orders')">+ Neuer Auftrag</button>
+          <button class="btn btn-secondary" onclick="openView('execution')">Tour planen</button>
+          <button class="btn btn-secondary" onclick="openView('invoices')">Rechnung erstellen</button>
+        </div>
+      </div>
+
+      <!-- Requests View -->
+      <div id="requests" class="view">
+        <h1>Anfragen verwaltegen</h1>
+        <button class="btn btn-primary" onclick="showForm('requestForm')">+ Neue Anfrage</button>
+        <div id="requestForm" class="form-container" style="display: none;">
+          <form onsubmit="createRequest(event)">
+            <label>Kundenname <input type="text" name="customerName" required /></label>
+            <label>Beschreibung <textarea name="description" required></textarea></label>
+            <label>Geschätztes Budget (€) <input type="number" name="budget" step="0.01" /></label>
+            <button type="submit">Anfrage speichern</button>
+          </form>
+        </div>
+        <div id="requestsList" class="list-container"></div>
+      </div>
+
+      <!-- Projects View -->
+      <div id="projects" class="view">
+        <h1>Projekte / Ausarbeitungen</h1>
+        <button class="btn btn-primary" onclick="showForm('projectForm')">+ Neues Projekt</button>
+        <div id="projectForm" class="form-container" style="display: none;">
+          <form onsubmit="createProject(event)">
+            <label>Projektname <input type="text" name="projectName" required /></label>
+            <label>Anfrage <select name="requestId" required></select></label>
+            <label>Beschreibung <textarea name="description" required></textarea></label>
+            <label>Geschätzte Dauer (Tage) <input type="number" name="duration" required /></label>
+            <div class="line-item-panel">
+              <h3>Materialkalkulator</h3>
+              <div id="projectLineItems"></div>
+              <button type="button" class="btn btn-secondary" onclick="addProjectItem()">Position hinzufügen</button>
+              <p><strong>Materialkosten:</strong> <span id="projectEstimateTotal">€0.00</span></p>
+            </div>
+            <button type="submit">Projekt speichern</button>
+          </form>
+        </div>
+        <div id="projectsList" class="list-container"></div>
+      </div>
+
+      <!-- Offers View -->
+      <div id="offers" class="view">
+        <h1>Angebote</h1>
+        <button class="btn btn-primary" onclick="showForm('offerForm')">+ Neues Angebot</button>
+        <div id="offerForm" class="form-container" style="display: none;">
+          <form onsubmit="createOffer(event)">
+            <label>Projekt <select name="projectId" required></select></label>
+            <label>Kunde <select name="customerId" required></select></label>
+            <label>Status <select name="status" required>
+              <option>Angebot versendet</option>
+              <option>Angebot akzeptiert</option>
+            </select></label>
+            <div class="line-item-panel">
+              <h3>Artikel für Angebot</h3>
+              <div id="offerLineItems"></div>
+              <button type="button" class="btn btn-secondary" onclick="addOfferItem()">Position hinzufügen</button>
+              <p><strong>Gesamtpreis:</strong> <span id="offerTotal">€0.00</span></p>
+            </div>
+            <button type="submit">Angebot speichern</button>
+          </form>
+        </div>
+        <div id="offersList" class="list-container"></div>
+      </div>
+
+      <!-- Orders View -->
+      <div id="orders" class="view">
+        <h1>Aufträge</h1>
+        <button class="btn btn-primary" onclick="showForm('orderForm')">+ Neuer Auftrag</button>
+        <div id="orderForm" class="form-container" style="display: none;">
+          <form onsubmit="createOrder(event)">
+            <label>Projekt <select name="projectId" required></select></label>
+            <label>Angebotssumme (€) <input type="number" name="offerAmount" step="0.01" required /></label>
+            <label>Status <select name="status" required>
+              <option>Angebot versendet</option>
+              <option>Angebot akzeptiert</option>
+              <option>Auftrag aktiv</option>
+              <option>Abgeschlossen</option>
+            </select></label>
+            <button type="submit">Auftrag speichern</button>
+          </form>
+        </div>
+        <div id="ordersList" class="list-container"></div>
+      </div>
+
+      <!-- Customers View -->
+      <div id="customers" class="view">
+        <h1>Kundenprofile</h1>
+        <button class="btn btn-primary" onclick="showForm('customerForm')">+ Neuer Kunde</button>
+        <div id="customerForm" class="form-container" style="display: none;">
+          <form onsubmit="createCustomer(event)">
+            <label>Name <input type="text" name="name" required /></label>
+            <label>Adresse <input type="text" name="address" /></label>
+            <label>E-Mail <input type="email" name="email" /></label>
+            <label>Telefon <input type="tel" name="phone" /></label>
+            <label>Notizen <textarea name="notes"></textarea></label>
+            <button type="submit">Kunde speichern</button>
+          </form>
+        </div>
+        <div id="customersList" class="list-container"></div>
+        <div id="customerHistory" class="list-container"></div>
+      </div>
+
+      <!-- Suppliers View -->
+      <div id="suppliers" class="view">
+        <h1>Lieferantenprofile</h1>
+        <button class="btn btn-primary" onclick="showForm('supplierForm')">+ Neuer Lieferant</button>
+        <div id="supplierForm" class="form-container" style="display: none;">
+          <form onsubmit="createSupplier(event)">
+            <label>Name <input type="text" name="name" required /></label>
+            <label>Adresse <input type="text" name="address" /></label>
+            <label>E-Mail <input type="email" name="email" /></label>
+            <label>Telefon <input type="tel" name="phone" /></label>
+            <label>Website <input type="url" name="website" /></label>
+            <label>Notizen <textarea name="notes"></textarea></label>
+            <button type="submit">Lieferant speichern</button>
+          </form>
+        </div>
+        <div id="suppliersList" class="list-container"></div>
+        <div id="supplierHistory" class="list-container"></div>
+      </div>
+
+      <!-- Execution View -->
+      <div id="execution" class="view">
+        <h1>Ausführung - Touren & Stundenzettel</h1>
+        <div class="execution-tabs">
+          <button class="tab-btn active" onclick="switchTab('toursTab')">Touren</button>
+          <button class="tab-btn" onclick="switchTab('timesheetTab')">Stundenzettel</button>
+        </div>
+
+        <div id="toursTab" class="tab-content active">
+          <button class="btn btn-primary" onclick="showForm('tourForm')">+ Neue Tour planen</button>
+          <div id="tourForm" class="form-container" style="display: none;">
+            <form onsubmit="createTour(event)">
+              <label>Auftrag <select name="orderId" required></select></label>
+              <label>Mitarbeiter <input type="text" name="employee" required /></label>
+              <label>Datum <input type="date" name="date" required /></label>
+              <label>Startzeit <input type="time" name="startTime" required /></label>
+              <label>Endzeit <input type="time" name="endTime" required /></label>
+              <label>Kundenadressen (komma-getrennt) <textarea name="addresses" required></textarea></label>
+              <button type="submit">Tour speichern</button>
+            </form>
+          </div>
+          <div id="toursList" class="list-container"></div>
+        </div>
+
+        <div id="timesheetTab" class="tab-content">
+          <button class="btn btn-primary" onclick="showForm('timesheetForm')">+ Neuer Stundenzettel</button>
+          <div id="timesheetForm" class="form-container" style="display: none;">
+            <form onsubmit="createTimesheet(event)">
+              <label>Auftrag <select name="orderId" required></select></label>
+              <label>Mitarbeiter <input type="text" name="employee" required /></label>
+              <label>Datum <input type="date" name="date" required /></label>
+              <label>Arbeitszeit (h) <input type="number" name="workHours" step="0.5" required /></label>
+              <label>Fahrtzeit (h) <input type="number" name="travelHours" step="0.5" required /></label>
+              <label>Materialkosten (€) <input type="number" name="materialCost" step="0.01" /></label>
+              <label>Beschreibung <textarea name="description" required></textarea></label>
+              <button type="submit">Stundenzettel speichern</button>
+            </form>
+          </div>
+          <div id="timesheetList" class="list-container"></div>
+        </div>
+      </div>
+
+      <!-- Material & Stock View -->
+      <div id="material" class="view">
+        <h1>Material & Lagerbestand</h1>
+        <div class="material-tabs">
+          <button class="tab-btn active" onclick="switchTab('ordersTab')">Bestellungen</button>
+          <button class="tab-btn" onclick="switchTab('deliveriesTab')">Lieferungen</button>
+          <button class="tab-btn" onclick="switchTab('stockTab')">Lager</button>
+        </div>
+
+        <div id="ordersTab" class="tab-content active">
+          <button class="btn btn-primary" onclick="showForm('materialOrderForm')">+ Material bestellen</button>
+          <div id="materialOrderForm" class="form-container" style="display: none;">
+            <form onsubmit="createMaterialOrder(event)">
+              <label>Produkt <select name="productId" required></select></label>
+              <label>Menge <input type="number" name="quantity" required /></label>
+              <label>Lieferant <select name="supplierId" required></select></label>
+              <label>Lieferdatum <input type="date" name="deliveryDate" required /></label>
+              <button type="submit">Bestellung aufgeben</button>
+            </form>
+          </div>
+          <div id="materialOrdersList" class="list-container"></div>
+        </div>
+
+        <div id="deliveriesTab" class="tab-content">
+          <button class="btn btn-primary" onclick="showForm('deliveryForm')">+ Lieferung erfassen</button>
+          <div id="deliveryForm" class="form-container" style="display: none;">
+            <form onsubmit="createDelivery(event)">
+              <label>Bestellung <select name="orderingId" required></select></label>
+              <label>Lagerkammer <input type="text" name="location" placeholder="z.B. A1, B2" required /></label>
+              <label>Eingangsdatum <input type="date" name="receivedDate" required /></label>
+              <button type="submit">Lieferung speichern</button>
+            </form>
+          </div>
+          <div id="deliveriesList" class="list-container"></div>
+        </div>
+
+        <div id="stockTab" class="tab-content">
+          <div class="stock-summary">
+            <h3>Lagerübersicht</h3>
+            <div id="stockTable" class="table-container"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Invoices View -->
+      <div id="invoices" class="view">
+        <h1>Rechnungen & Forderungen</h1>
+        <button class="btn btn-primary" onclick="showForm('invoiceForm')">+ Rechnung erstellen</button>
+        <div id="invoiceForm" class="form-container" style="display: none;">
+          <form onsubmit="createInvoice(event)">
+            <label>Auftrag <select name="orderId" required></select></label>
+            <label>Rechnungsnummer <input type="text" name="invoiceNumber" required /></label>
+            <label>Rechnungsdatum <input type="date" name="date" required /></label>
+            <label>Zahlungsziel (Tage) <input type="number" name="paymentTerm" value="14" /></label>
+            <button type="submit">Rechnung speichern</button>
+          </form>
+        </div>
+        <div id="invoicesList" class="list-container"></div>
+      </div>
+
+      <!-- Accounting View -->
+      <div id="accounting" class="view">
+        <h1>Buchhaltung</h1>
+        <div class="accounting-summary">
+          <div class="card">
+            <h3>Gesamtumsatz</h3>
+            <p class="value currency" id="totalRevenue">€0</p>
+          </div>
+          <div class="card">
+            <h3>Ausstehende Forderungen</h3>
+            <p class="value currency" id="totalDemands">€0</p>
+          </div>
+          <div class="card">
+            <h3>Gezahlte Rechnungen</h3>
+            <p class="value currency" id="totalPaid">€0</p>
+          </div>
+        </div>
+        <h3>Forderungsübersicht</h3>
+        <div id="demandsTable" class="table-container"></div>
+      </div>
+
+      <!-- Catalog View -->
+      <div id="catalog" class="view">
+        <h1>Produktkatalog</h1>
+        <p class="catalog-description">Direkter Zugriff auf Produktdaten von Cordes & Graefe und führenden Baumärkten für schnelle Ausarbeitung und Angebotserstellung.</p>
+        <div class="catalog-filters">
+          <input id="catalogSearch" type="text" placeholder="Suche Artikel, Lieferant oder Kategorie" />
+          <select id="catalogSupplierFilter">
+            <option value="">Alle Lieferanten</option>
+            <option value="Cordes & Graefe">Cordes & Graefe</option>
+            <option value="BauMarkt Nord">BauMarkt Nord</option>
+          </select>
+          <button class="btn" onclick="loadCatalogProducts()">Suchen</button>
+          <button class="btn" onclick="loadCatalogProducts()">Aktualisieren</button>
+        </div>
+        <p class="catalog-note">Verfügbarkeit geprüft für Lieferadresse: <strong>27339 Riede - Felde</strong>.</p>
+        <div id="catalogList" class="list-container"></div>
+      </div>
+    </main>
+
+    <div id="feedbackOverlay" class="feedback-overlay" style="display: none;">
+      <div class="feedback-panel">
+        <button type="button" class="feedback-close" onclick="closeFeedback()">×</button>
+        <h3>Feedback für das Portal</h3>
+        <p>Teile uns mit, wie wir das Portal für Rolf noch besser machen können.</p>
+        <form onsubmit="submitFeedback(event)">
+          <label>Seite
+            <input id="feedbackPage" name="page" readonly />
+          </label>
+          <label>Betreff
+            <input id="feedbackSubject" name="subject" required />
+          </label>
+          <label>Nachricht
+            <textarea id="feedbackMessage" name="message" required></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Feedback senden</button>
+        </form>
+      </div>
+    </div>
+
+    <button class="feedback-button btn btn-secondary" onclick="openFeedback()">Feedback geben</button>
+  </div>
+
+  <script src="app-modern.js"></script>
+</body>
+</html>

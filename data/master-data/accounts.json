@@ -1,0 +1,4 @@
+[
+  {"id": 1, "name": "Betriebskonto", "iban": "DE89 3704 0044 0532 0130 00", "bic": "COBADEFFXXX"},
+  {"id": 2, "name": "Kasse Handwerk", "iban": "DE12 2004 0044 0532 0130 01", "bic": "COBADEFFXXX"}
+]

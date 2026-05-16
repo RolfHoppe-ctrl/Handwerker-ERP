@@ -1,0 +1,12 @@
+[
+  {"id": "BM-2001", "supplier": "BauMarkt Nord", "name": "Dübel Set 200-teilig", "unit": "Packung", "price": 9.99, "category": "Baustoffe"},
+  {"id": "BM-2002", "supplier": "BauMarkt Nord", "name": "Akkuschrauber 18V", "unit": "Stück", "price": 129.90, "category": "Elektro"},
+  {"id": "BM-2003", "supplier": "BauMarkt Nord", "name": "Silikon Transparent 310ml", "unit": "Kartusche", "price": 5.49, "category": "Sanitär"},
+  {"id": "BM-2004", "supplier": "BauMarkt Nord", "name": "Holzleim 250g", "unit": "Tube", "price": 4.20, "category": "Baustoffe"},
+  {"id": "BM-2005", "supplier": "BauMarkt Nord", "name": "Flachstahl 40x5mm 2m", "unit": "Stange", "price": 14.80, "category": "Baustoffe"},
+  {"id": "BM-2006", "supplier": "BauMarkt Nord", "name": "Torx-Schrauben 5x50", "unit": "Packung", "price": 6.75, "category": "Elektro"},
+  {"id": "BM-2007", "supplier": "BauMarkt Nord", "name": "Baukreide 10er Pack", "unit": "Packung", "price": 3.90, "category": "Baustoffe"},
+  {"id": "BM-2008", "supplier": "BauMarkt Nord", "name": "Arbeitshandschuhe Größe L", "unit": "Paar", "price": 8.50, "category": "Schutz"},
+  {"id": "BM-2009", "supplier": "BauMarkt Nord", "name": "Rohrabschneider", "unit": "Stück", "price": 24.90, "category": "Sanitär"},
+  {"id": "BM-2010", "supplier": "BauMarkt Nord", "name": "Tapezierpinsel 60mm", "unit": "Stück", "price": 7.20, "category": "Werkzeug"}
+]
