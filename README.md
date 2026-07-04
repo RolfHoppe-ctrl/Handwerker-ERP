@@ -1,4 +1,4 @@
-# HandwerkerERP
+# Handwerker ERP
 
 Ein Projekt für die Verwaltung von Handwerker-Rechnungen, Buchführung, Lieferscheinen, Lagerbestand, Tourenplanung und Masterdaten.
 
@@ -24,7 +24,7 @@ Ein Projekt für die Verwaltung von Handwerker-Rechnungen, Buchführung, Liefers
 
 1. In das Projektverzeichnis wechseln:
    ```bash
-   cd Projects/Software/HandwerkerERP
+   cd Projects/Software/Handwerker ERP
    ```
 2. Backend-Abhängigkeiten installieren:
    ```bash
