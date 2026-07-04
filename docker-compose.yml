@@ -5,6 +5,8 @@ services:
       context: .
       dockerfile: src/backend/Dockerfile
     ports:
-      - "4000:4000"
+      - "51390:51390"
     environment:
       - NODE_ENV=production
+      - PORT=51390
+    restart: always

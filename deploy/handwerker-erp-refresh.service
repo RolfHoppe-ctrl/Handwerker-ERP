@@ -1,0 +1,15 @@
+[Unit]
+Description=Handwerker ERP Product Refresh Service
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/rolf@hoppe.home/Codebox/Projects/Software/HandwerkerERP/src/backend
+ExecStart=/usr/bin/env node /home/rolf@hoppe.home/Codebox/Projects/Software/HandwerkerERP/src/backend/dist/scripts/refreshProductCatalog.js
+Environment=NODE_ENV=production
+User=rolf
+Group=rolf
+
+[Install]
+WantedBy=multi-user.target

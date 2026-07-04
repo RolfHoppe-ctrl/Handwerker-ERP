@@ -1,0 +1,7 @@
+[
+  {"id": 5001, "sku": "OB-5001", "supplier": "OBI", "name": "Akku-Schlagschrauber 18V", "unit": "Stück", "price": 179.00, "category": "Elektro", "description": "Kraftvoller Akku-Schlagschrauber für Baustellenarbeiten.", "supplierUrl": "https://www.obi.de"},
+  {"id": 5002, "sku": "OB-5002", "supplier": "OBI", "name": "Flexscheibe 125mm", "unit": "Stück", "price": 5.99, "category": "Werkzeug", "description": "Trennscheibe für Metall und Stein.", "supplierUrl": "https://www.obi.de"},
+  {"id": 5003, "sku": "OB-5003", "supplier": "OBI", "name": "Gipskartonplatte 12,5mm", "unit": "Stück", "price": 4.30, "category": "Trockenbau", "description": "Standard Gipskartonplatte für Innenwände.", "supplierUrl": "https://www.obi.de"},
+  {"id": 5004, "sku": "OB-5004", "supplier": "OBI", "name": "Putzkelle 280mm", "unit": "Stück", "price": 9.90, "category": "Baustoffe", "description": "Hochwertige Edelstahlkelle für Putz- und Estricharbeiten.", "supplierUrl": "https://www.obi.de"},
+  {"id": 5005, "sku": "OB-5005", "supplier": "OBI", "name": "LED-Arbeitsleuchte 10W", "unit": "Stück", "price": 34.90, "category": "Beleuchtung", "description": "Robuste Baustellenleuchte mit Akku.", "supplierUrl": "https://www.obi.de"}
+]

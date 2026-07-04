@@ -9,104 +9,190 @@
 <body>
   <div class="app">
     <!-- Sidebar Navigation -->
-    <nav class="sidebar">
+    <nav class="sidebar" role="navigation" aria-label="Portal Navigation">
       <div class="logo">
         <h2>Hoppe.home Handwerker Portal</h2>
         <p class="tagline">Rolf's Meister Portal</p>
       </div>
       <ul class="nav-menu">
+        <li class="nav-group-title">Arbeitsübersicht</li>
         <li><a href="#dashboard" class="nav-link active" data-view="dashboard">Dashboard</a></li>
         <li><a href="#requests" class="nav-link" data-view="requests">Anfragen</a></li>
         <li><a href="#projects" class="nav-link" data-view="projects">Projekte</a></li>
         <li><a href="#offers" class="nav-link" data-view="offers">Angebote</a></li>
         <li><a href="#orders" class="nav-link" data-view="orders">Aufträge</a></li>
+
+        <li class="nav-group-title">Kontakte & Partner</li>
         <li><a href="#customers" class="nav-link" data-view="customers">Kunden</a></li>
         <li><a href="#suppliers" class="nav-link" data-view="suppliers">Lieferanten</a></li>
+
+        <li class="nav-group-title">Einsatz & Material</li>
         <li><a href="#execution" class="nav-link" data-view="execution">Ausführung</a></li>
         <li><a href="#material" class="nav-link" data-view="material">Material & Lager</a></li>
+        <li><a href="#catalog" class="nav-link" data-view="catalog">Produktkatalog</a></li>
+
+        <li class="nav-group-title">Rechnungswesen</li>
         <li><a href="#invoices" class="nav-link" data-view="invoices">Rechnungen</a></li>
         <li><a href="#accounting" class="nav-link" data-view="accounting">Buchhaltung</a></li>
-        <li><a href="#catalog" class="nav-link" data-view="catalog">Produktkatalog</a></li>
+
+        <li class="nav-group-title">Hilfe</li>
+        <li><a href="#sop" class="nav-link" data-view="sop">SOP</a></li>
       </ul>
     </nav>
 
     <!-- Main Content -->
-    <main class="main-content">
+    <main class="main-content" role="main">
       <!-- Dashboard View -->
       <div id="dashboard" class="view active">
-        <h1>Dashboard</h1>
-        <div class="dashboard-grid">
-          <div class="card metric">
-            <h3>Offene Anfragen</h3>
-            <p class="value" id="openRequests">0</p>
+        <div class="hero-banner">
+          <div class="hero-copy">
+            <span class="eyebrow">Hoppe.home Handwerker Portal</span>
+            <h1>Digitales Baustellenmanagement für Rolf</h1>
+            <p>Alle Projekt-, Kunden- und Materialdaten in einem modernen Portal. Schnell, klar und direkt nutzbar für den Alltag auf der Baustelle.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" onclick="openView('customers')">Kunden verwalten</button>
+              <button class="btn btn-secondary" onclick="openView('catalog')">Materialkatalog</button>
+            </div>
           </div>
-          <div class="card metric">
-            <h3>Aktive Projekte</h3>
-            <p class="value" id="activeProjects">0</p>
-          </div>
-          <div class="card metric">
-            <h3>Heute fällige Touren</h3>
-            <p class="value" id="todayTours">0</p>
-          </div>
-          <div class="card metric">
-            <h3>Ausstehende Forderungen</h3>
-            <p class="value currency" id="openDemands">€0</p>
-          </div>
-        </div>
-
-        <div class="dashboard-workflow">
-          <h2>Workflow-Status</h2>
-          <div class="workflow-timeline">
-            <div class="workflow-step">
-              <div class="step-icon">📋</div>
-              <div class="step-label">Anfrage</div>
-              <div class="step-count" id="count-requests">0</div>
+          <div class="hero-metrics">
+            <div class="metric-card">
+              <span class="metric-label">Kunden</span>
+              <strong id="count-customers">0</strong>
             </div>
-            <div class="workflow-arrow">→</div>
-            <div class="workflow-step">
-              <div class="step-icon">📐</div>
-              <div class="step-label">Ausarbeitung</div>
-              <div class="step-count" id="count-projects">0</div>
+            <div class="metric-card">
+              <span class="metric-label">Lieferanten</span>
+              <strong id="count-suppliers">0</strong>
             </div>
-            <div class="workflow-arrow">→</div>
-            <div class="workflow-step">
-              <div class="step-icon">💰</div>
-              <div class="step-label">Angebot</div>
-              <div class="step-count" id="count-offers">0</div>
+            <div class="metric-card">
+              <span class="metric-label">Offene Anfragen</span>
+              <strong id="count-hero-open-requests">0</strong>
             </div>
-            <div class="workflow-arrow">→</div>
-            <div class="workflow-step">
-              <div class="step-icon">✅</div>
-              <div class="step-label">Auftrag</div>
-              <div class="step-count" id="count-orders">0</div>
-            </div>
-            <div class="workflow-arrow">→</div>
-            <div class="workflow-step">
-              <div class="step-icon">🚀</div>
-              <div class="step-label">Ausführung</div>
-              <div class="step-count" id="count-execution">0</div>
-            </div>
-            <div class="workflow-arrow">→</div>
-            <div class="workflow-step">
-              <div class="step-icon">💳</div>
-              <div class="step-label">Rechnung</div>
-              <div class="step-count" id="count-invoices">0</div>
+            <div class="metric-card">
+              <span class="metric-label">Aktive Projekte</span>
+              <strong id="count-hero-active-projects">0</strong>
             </div>
           </div>
         </div>
 
-        <div class="dashboard-quick-actions">
-          <h2>Schnellaktionen</h2>
-          <button class="btn btn-primary" onclick="openView('requests')">+ Neue Anfrage</button>
-          <button class="btn btn-secondary" onclick="openView('orders')">+ Neuer Auftrag</button>
-          <button class="btn btn-secondary" onclick="openView('execution')">Tour planen</button>
-          <button class="btn btn-secondary" onclick="openView('invoices')">Rechnung erstellen</button>
+          <div class="hero-panels">
+            <div class="overview-workflow">
+              <h2>Workflow-Status</h2>
+              <div class="workflow-timeline">
+                <div class="workflow-step">
+                  <div class="step-icon">📋</div>
+                  <div class="step-label">Anfrage</div>
+                  <div class="step-count" id="count-requests">0</div>
+                </div>
+                <div class="workflow-arrow">→</div>
+                <div class="workflow-step">
+                  <div class="step-icon">📐</div>
+                  <div class="step-label">Ausarbeitung</div>
+                  <div class="step-count" id="count-projects">0</div>
+                </div>
+                <div class="workflow-arrow">→</div>
+                <div class="workflow-step">
+                  <div class="step-icon">💰</div>
+                  <div class="step-label">Angebot</div>
+                  <div class="step-count" id="count-offers">0</div>
+                </div>
+                <div class="workflow-arrow">→</div>
+                <div class="workflow-step">
+                  <div class="step-icon">✅</div>
+                  <div class="step-label">Auftrag</div>
+                  <div class="step-count" id="count-orders">0</div>
+                </div>
+                <div class="workflow-arrow">→</div>
+                <div class="workflow-step">
+                  <div class="step-icon">🚀</div>
+                  <div class="step-label">Ausführung</div>
+                  <div class="step-count" id="count-execution">0</div>
+                </div>
+                <div class="workflow-arrow">→</div>
+                <div class="workflow-step">
+                  <div class="step-icon">💳</div>
+                  <div class="step-label">Rechnung</div>
+                  <div class="step-count" id="count-invoices">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="overview-actions">
+              <h2>Praktische Schnellübersicht</h2>
+              <div class="dashboard-overview-grid">
+                <button class="dashboard-module-tile dashboard-module-tile--hero" type="button" onclick="openView('dashboard')">
+                  <span class="tile-icon">🏗️</span>
+                  <span class="tile-title">Digitales Baustellenmanagement für Rolf</span>
+                  <span class="tile-copy">Alle wichtigen Bereiche von Kunden über Projekte bis hin zu Rechnungen direkt erreichbar.</span>
+                  <span class="tile-hint">Startseite & Überblick</span>
+                </button>
+                <button class="dashboard-module-tile" type="button" onclick="openView('requests')">
+                  <span class="tile-icon">📋</span>
+                  <span class="tile-title">Anfragen</span>
+                  <span class="tile-copy">Neue Anfragen erfassen und priorisieren.</span>
+                  <span class="tile-count" id="tile-requests-count">0</span>
+                </button>
+                <button class="dashboard-module-tile" type="button" onclick="openView('projects')">
+                  <span class="tile-icon">📐</span>
+                  <span class="tile-title">Projekte</span>
+                  <span class="tile-copy">Ausarbeitungen, Material und Aufwand im Blick.</span>
+                  <span class="tile-count" id="tile-projects-count">0</span>
+                </button>
+                <button class="dashboard-module-tile" type="button" onclick="openView('offers')">
+                  <span class="tile-icon">💰</span>
+                  <span class="tile-title">Angebote</span>
+                  <span class="tile-copy">Kostenvoranschläge schnell vorbereiten.</span>
+                  <span class="tile-count" id="tile-offers-count">0</span>
+                </button>
+                <button class="dashboard-module-tile" type="button" onclick="openView('orders')">
+                  <span class="tile-icon">✅</span>
+                  <span class="tile-title">Aufträge</span>
+                  <span class="tile-copy">Aktive Jobs und Auftragsstatus kontrollieren.</span>
+                  <span class="tile-count" id="tile-orders-count">0</span>
+                </button>
+                <button class="dashboard-module-tile" type="button" onclick="openView('customers')">
+                  <span class="tile-icon">👥</span>
+                  <span class="tile-title">Kunden</span>
+                  <span class="tile-copy">Kontakte, Historie und wichtige Details direkt parat.</span>
+                  <span class="tile-count" id="tile-customers-count">0</span>
+                </button>
+                <button class="dashboard-module-tile" type="button" onclick="openView('suppliers')">
+                  <span class="tile-icon">🚚</span>
+                  <span class="tile-title">Lieferanten</span>
+                  <span class="tile-copy">Partner und Bezugsquellen schnell finden.</span>
+                  <span class="tile-count" id="tile-suppliers-count">0</span>
+                </button>
+                <button class="dashboard-module-tile" type="button" onclick="openView('execution')">
+                  <span class="tile-icon">🚀</span>
+                  <span class="tile-title">Ausführung</span>
+                  <span class="tile-copy">Touren, Einsätze und Arbeitsfortschritt planen.</span>
+                  <span class="tile-count" id="tile-execution-count">0</span>
+                </button>
+                <button class="dashboard-module-tile" type="button" onclick="openView('invoices')">
+                  <span class="tile-icon">💳</span>
+                  <span class="tile-title">Rechnungen</span>
+                  <span class="tile-copy">Offene Forderungen und Rechnungen im Überblick.</span>
+                  <span class="tile-count" id="tile-invoices-count">0</span>
+                </button>
+                <button class="dashboard-module-tile" type="button" onclick="openView('catalog')">
+                  <span class="tile-icon">🧰</span>
+                  <span class="tile-title">Material & Katalog</span>
+                  <span class="tile-copy">Produkte, Lagerbestand und Beschaffungswege prüfen.</span>
+                  <span class="tile-count" id="tile-catalog-count">0</span>
+                </button>
+                <button class="dashboard-module-tile" type="button" onclick="openView('sop')">
+                  <span class="tile-icon">🧭</span>
+                  <span class="tile-title">SOP & Hilfe</span>
+                  <span class="tile-copy">Standards und Prozesse für den täglichen Einsatz.</span>
+                  <span class="tile-hint">Arbeitsanleitung</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
 
       <!-- Requests View -->
       <div id="requests" class="view">
-        <h1>Anfragen verwaltegen</h1>
+        <h1>Anfragen verwalten</h1>
         <button class="btn btn-primary" onclick="showForm('requestForm')">+ Neue Anfrage</button>
         <div id="requestForm" class="form-container" style="display: none;">
           <form onsubmit="createRequest(event)">
@@ -188,15 +274,23 @@
       <!-- Customers View -->
       <div id="customers" class="view">
         <h1>Kundenprofile</h1>
-        <button class="btn btn-primary" onclick="showForm('customerForm')">+ Neuer Kunde</button>
+        <div class="crm-actions">
+          <button class="btn btn-primary" onclick="openCustomerForm()">+ Neuer Kunde</button>
+          <input id="customerSearch" type="text" placeholder="Kunden suchen..." oninput="renderCustomerList()" />
+        </div>
         <div id="customerForm" class="form-container" style="display: none;">
-          <form onsubmit="createCustomer(event)">
+          <form onsubmit="saveCustomer(event)">
+            <input type="hidden" name="customerId" id="customerId" />
+            <h2 id="customerFormTitle">Kunde anlegen</h2>
             <label>Name <input type="text" name="name" required /></label>
             <label>Adresse <input type="text" name="address" /></label>
             <label>E-Mail <input type="email" name="email" /></label>
             <label>Telefon <input type="tel" name="phone" /></label>
             <label>Notizen <textarea name="notes"></textarea></label>
-            <button type="submit">Kunde speichern</button>
+            <div class="form-actions">
+              <button type="submit">Kunde speichern</button>
+              <button type="button" class="btn btn-secondary" onclick="cancelCustomerEdit()">Abbrechen</button>
+            </div>
           </form>
         </div>
         <div id="customersList" class="list-container"></div>
@@ -206,16 +300,24 @@
       <!-- Suppliers View -->
       <div id="suppliers" class="view">
         <h1>Lieferantenprofile</h1>
-        <button class="btn btn-primary" onclick="showForm('supplierForm')">+ Neuer Lieferant</button>
+        <div class="crm-actions">
+          <button class="btn btn-primary" onclick="openSupplierForm()">+ Neuer Lieferant</button>
+          <input id="supplierSearch" type="text" placeholder="Lieferanten suchen..." oninput="renderSupplierList()" />
+        </div>
         <div id="supplierForm" class="form-container" style="display: none;">
-          <form onsubmit="createSupplier(event)">
+          <form onsubmit="saveSupplier(event)">
+            <input type="hidden" name="supplierId" id="supplierId" />
+            <h2 id="supplierFormTitle">Lieferant anlegen</h2>
             <label>Name <input type="text" name="name" required /></label>
             <label>Adresse <input type="text" name="address" /></label>
             <label>E-Mail <input type="email" name="email" /></label>
             <label>Telefon <input type="tel" name="phone" /></label>
             <label>Website <input type="url" name="website" /></label>
             <label>Notizen <textarea name="notes"></textarea></label>
-            <button type="submit">Lieferant speichern</button>
+            <div class="form-actions">
+              <button type="submit">Lieferant speichern</button>
+              <button type="button" class="btn btn-secondary" onclick="cancelSupplierEdit()">Abbrechen</button>
+            </div>
           </form>
         </div>
         <div id="suppliersList" class="list-container"></div>
@@ -292,6 +394,7 @@
           <div id="deliveryForm" class="form-container" style="display: none;">
             <form onsubmit="createDelivery(event)">
               <label>Bestellung <select name="orderingId" required></select></label>
+              <label>Menge <input type="number" name="quantity" min="1" value="1" required /></label>
               <label>Lagerkammer <input type="text" name="location" placeholder="z.B. A1, B2" required /></label>
               <label>Eingangsdatum <input type="date" name="receivedDate" required /></label>
               <button type="submit">Lieferung speichern</button>
@@ -348,19 +451,70 @@
       <!-- Catalog View -->
       <div id="catalog" class="view">
         <h1>Produktkatalog</h1>
-        <p class="catalog-description">Direkter Zugriff auf Produktdaten von Cordes & Graefe und führenden Baumärkten für schnelle Ausarbeitung und Angebotserstellung.</p>
+        <p class="catalog-description">Direkter Zugriff auf Produktdaten von Cordes & Graefe, Bauhaus, Hornbach, Toom und Heim & Garten für schnelle Ausarbeitung und Angebotserstellung.</p>
         <div class="catalog-filters">
+          <input id="catalogAddress" type="text" value="27339 Riede - Felde" placeholder="Lieferadresse eingeben" />
           <input id="catalogSearch" type="text" placeholder="Suche Artikel, Lieferant oder Kategorie" />
           <select id="catalogSupplierFilter">
             <option value="">Alle Lieferanten</option>
             <option value="Cordes & Graefe">Cordes & Graefe</option>
-            <option value="BauMarkt Nord">BauMarkt Nord</option>
+            <option value="Bauhaus">Bauhaus</option>
+            <option value="Hornbach">Hornbach</option>
+            <option value="OBI">OBI</option>
+            <option value="Toom">Toom</option>
+            <option value="Heim & Garten">Heim & Garten</option>
           </select>
-          <button class="btn" onclick="loadCatalogProducts()">Suchen</button>
-          <button class="btn" onclick="loadCatalogProducts()">Aktualisieren</button>
+          <select id="catalogSourceFilter">
+            <option value="">Alle Quellen</option>
+          </select>
+          <select id="catalogCategoryFilter">
+            <option value="">Alle Kategorien</option>
+          </select>
+          <input id="catalogMinPriceFilter" type="number" min="0" step="0.01" placeholder="Min Preis" />
+          <input id="catalogMaxPriceFilter" type="number" min="0" step="0.01" placeholder="Max Preis" />
+          <select id="catalogAvailabilityFilter">
+            <option value="">Alle Verfügbarkeiten</option>
+            <option value="lieferbar">Lieferbar</option>
+            <option value="abholbar">Abholbar</option>
+            <option value="prüfen">Prüfen</option>
+          </select>
+          <button class="btn" onclick="loadCatalogProducts()">Filter anwenden</button>
+          <button class="btn" onclick="resetCatalogFilters()">Zurücksetzen</button>
+          <button class="btn btn-secondary" onclick="loadCatalogProducts()">Katalog aktualisieren</button>
         </div>
-        <p class="catalog-note">Verfügbarkeit geprüft für Lieferadresse: <strong>27339 Riede - Felde</strong>.</p>
+        <p class="catalog-note">Verfügbarkeit geprüft für Lieferadresse: <strong id="catalogAddressLabel">27339 Riede - Felde</strong>.</p>
+        <div id="catalogSourcesList" class="list-container"></div>
         <div id="catalogList" class="list-container"></div>
+      </div>
+
+      <!-- SOP View -->
+      <div id="sop" class="view">
+        <h1>SOP für Rolf</h1>
+        <div class="section-intro">
+          <p>Dieses Portal ist für dich gemacht: einfach zu bedienen, übersichtlich und speziell für Handwerker gedacht. Hier findest du Schritt-für-Schritt-Anleitungen zu den wichtigsten Modulen.</p>
+        </div>
+        <div class="help-card">
+          <h3>So benutzt du das Portal</h3>
+          <ol class="sop-list">
+            <li><strong>Dashboard:</strong> Deine Startseite mit offenen Anfragen, aktiven Projekten und ausstehenden Rechnungen.</li>
+            <li><strong>Kunden & Lieferanten:</strong> Hier pflegst du deine Kontakte und siehst dazu jeweils die Historie.</li>
+            <li><strong>Angebote:</strong> Erstelle Angebote mit Produkten aus dem Katalog, speichere sie und generiere PDF-Dateien.</li>
+            <li><strong>Produktkatalog:</strong> Filtere nach Lieferant, Kategorie und Preis – besonders praktisch für Bauhaus und Hornbach (beste Preise, großes Sortiment) sowie Rolfs Favoritenlieferant Toom.</li>
+            <li><strong>Material & Lager:</strong> Bestellungen und Lieferungen anlegen und später als Materialbedarf für deine Projekte nutzen.</li>
+            <li><strong>Ausführung:</strong> Plane Touren und Stundenzettel, so hast du alles für die Baustelle in einem System.</li>
+            <li><strong>Rechnungen:</strong> Erstelle Rechnungen direkt aus Auftragssummen und verwalte Zahlungseingänge.</li>
+            <li><strong>Buchhaltung:</strong> Hier siehst du Umsatz, offene Forderungen und bezahlte Rechnungen auf einen Blick.</li>
+          </ol>
+        </div>
+        <div class="help-card">
+          <h3>Tipps für Rolf</h3>
+          <ul class="sop-list">
+            <li>Beginne immer im Dashboard, um den aktuellen Stand zu prüfen.</li>
+            <li>Trage Kunden erst ein, wenn du echte Kundendaten hast.</li>
+            <li>Nutze den Produktkatalog für Preise und Verfügbarkeiten, dann ziehst du Artikel in Angebote.</li>
+            <li>Wenn du Rechnungen erstellst, kontrolliere zuerst den Auftrag und den Betrag.</li>
+          </ul>
+        </div>
       </div>
     </main>
 
@@ -385,8 +539,11 @@
     </div>
 
     <button class="feedback-button btn btn-secondary" onclick="openFeedback()">Feedback geben</button>
+    <footer class="app-footer">
+      <p>© 2026 Hoppe.home Handwerker-Portal</p>
+    </footer>
   </div>
 
-  <script src="app-modern.js"></script>
+<script src="app-modern.js?v=2"></script>
 </body>
 </html>

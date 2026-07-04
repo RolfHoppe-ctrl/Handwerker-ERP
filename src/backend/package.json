@@ -7,6 +7,7 @@
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
+    "refresh-data": "node dist/scripts/refreshProductCatalog.js",
     "lint": "eslint . --ext .ts"
   },
   "dependencies": {

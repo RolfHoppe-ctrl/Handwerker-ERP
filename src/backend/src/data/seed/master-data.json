@@ -1,20 +1,18 @@
 {
-  "customers": [
-    {"id": 1, "name": "Müller Bau GmbH", "address": "Hauptstr. 12, 12345 Musterstadt", "email": "info@muellerbau.de", "phone": "+49 123 456789"},
-    {"id": 2, "name": "Schmidt Elektroinstallation", "address": "Am Markt 5, 54321 Beispielstadt", "email": "kontakt@schmidtelektro.de", "phone": "+49 987 654321"}
-  ],
+  "customers": [],
   "suppliers": [
     {"id": 1, "name": "Cordes & Graefe", "address": "Lieferweg 3, 11111 Lieferstadt", "email": "vertrieb@gconlineplus.de", "phone": "+49 111 222333", "website": "https://www.gconlineplus.de"},
-    {"id": 2, "name": "BauMarkt Nord", "address": "Baumarktstraße 10, 22222 Baumarktstadt", "email": "service@baumarktnord.de", "phone": "+49 222 333444"}
+    {"id": 2, "name": "Bauhaus", "address": "Am Baupark 12, 33333 Bauhausen", "email": "service@bauhaus.de", "phone": "+49 444 555666", "website": "https://www.bauhaus.info"},
+    {"id": 3, "name": "Hornbach", "address": "Hornbachallee 7, 44444 Holzstadt", "email": "kontakt@hornbach.de", "phone": "+49 555 666777", "website": "https://www.hornbach.de"},
+    {"id": 4, "name": "Toom", "address": "Toomring 9, 55555 Gartenstadt", "email": "info@toom.de", "phone": "+49 666 777888", "website": "https://www.toom.de"},
+    {"id": 5, "name": "Heim & Garten", "address": "Gartenallee 7, 27339 Riede", "email": "info@heimundgarten.de", "phone": "+49 333 444555", "website": "https://www.heimundgarten.de"},
+    {"id": 6, "name": "OBI", "address": "OBI-Straße 1, 55555 Baumarktstadt", "email": "service@obi.de", "phone": "+49 444 111222", "website": "https://www.obi.de"}
   ],
   "accounts": [
     {"id": 1, "name": "Betriebskonto", "iban": "DE89 3704 0044 0532 0130 00", "bic": "COBADEFFXXX"},
     {"id": 2, "name": "Kasse Handwerk", "iban": "DE12 2004 0044 0532 0130 01", "bic": "COBADEFFXXX"}
   ],
-  "addresses": [
-    {"id": 1, "type": "customer", "label": "Müller Bau GmbH", "street": "Hauptstr. 12", "city": "Musterstadt", "zip": "12345"},
-    {"id": 2, "type": "supplier", "label": "Cordes & Graefe", "street": "Lieferweg 3", "city": "Lieferstadt", "zip": "11111"}
-  ],
+  "addresses": [],
   "articleCategories": [
     {"id": 1, "name": "Baustoffe"},
     {"id": 2, "name": "Elektro"},

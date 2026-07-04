@@ -1,7 +1,8 @@
 import fs from "fs";
 import path from "path";
 import Database from "better-sqlite3";
-import { readMasterData, readProductCatalog } from "./dataService";
+import { readMasterData } from "./dataService";
+import { loadAllProducts } from "./catalogSourceService";
 
 const rootDir = path.resolve(__dirname, "../../..");
 const databaseDir = path.resolve(rootDir, "database");
@@ -76,6 +77,8 @@ function createTables() {
     createdAt TEXT,
     updatedAt TEXT
   )`);
+
+  run(`CREATE INDEX IF NOT EXISTS idx_products_sku ON products(sku)`);
 
   run(`CREATE TABLE IF NOT EXISTS requests (
     id INTEGER PRIMARY KEY,
@@ -206,51 +209,71 @@ function normalizeNumber(value: any) {
   return Number.isFinite(num) ? num : 0;
 }
 
-function seedIfEmpty() {
-  const customerCountResult: any = get("SELECT COUNT(*) AS count FROM customers");
-  const customerCount = customerCountResult?.count || 0;
-  if (customerCount === 0) {
-    const customers = readMasterData("customers") || [];
-    customers.forEach((item: any) => {
-      run(`INSERT INTO customers (id, name, address, email, phone, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [item.id, item.name, item.address, item.email, item.phone, new Date().toISOString(), new Date().toISOString()]);
-    });
-  }
+function cleanupDemoCustomerData() {
+  const demoCustomers = [
+    'Müller Bau GmbH',
+    'Schmidt Elektroinstallation'
+  ];
+  demoCustomers.forEach(name => {
+    run('DELETE FROM customers WHERE name = ?', [name]);
+  });
+}
 
-  const supplierCountResult: any = get("SELECT COUNT(*) AS count FROM suppliers");
-  const supplierCount = supplierCountResult?.count || 0;
-  if (supplierCount === 0) {
-    const suppliers = readMasterData("suppliers") || [];
-    suppliers.forEach((item: any) => {
+function syncSuppliersFromMasterData() {
+  const suppliers = readMasterData("suppliers") || [];
+  suppliers.forEach((item: any) => {
+    const existing = get("SELECT * FROM suppliers WHERE id = ? OR name = ?", [item.id, item.name]);
+    if (existing) {
+      run(`UPDATE suppliers SET name = ?, address = ?, email = ?, phone = ?, website = ?, updatedAt = ? WHERE id = ?`,
+        [item.name, item.address || "", item.email || "", item.phone || "", item.website || "", new Date().toISOString(), existing.id]);
+    } else {
       run(`INSERT INTO suppliers (id, name, address, email, phone, website, createdAt, updatedAt)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [item.id, item.name, item.address, item.email, item.phone, item.website || "", new Date().toISOString(), new Date().toISOString()]);
-    });
-  }
+        [item.id, item.name, item.address || "", item.email || "", item.phone || "", item.website || "", new Date().toISOString(), new Date().toISOString()]);
+    }
+  });
+}
 
-  const productCountResult: any = get("SELECT COUNT(*) AS count FROM products");
-  const productCount = productCountResult?.count || 0;
-  if (productCount === 0) {
-    const products = readProductCatalog();
-    products.forEach((product: any) => {
-      run(`INSERT INTO products (sku, name, description, category, supplier, unit, price, cost, productUrl, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          product.sku || "",
-          product.name || product.title || "",
-          product.description || "",
-          product.category || product.categoryName || "",
-          product.supplier || "",
-          product.unit || "Stück",
-          normalizeNumber(product.price),
-          normalizeNumber(product.cost || product.price * 0.74),
-          product.productUrl || product.url || "",
-          new Date().toISOString(),
-          new Date().toISOString()
-        ]);
-    });
-  }
+function seedIfEmpty() {
+  syncSuppliersFromMasterData();
+
+  cleanupDemoCustomerData();
+  syncProductCatalog();
+}
+
+export function syncProductCatalog() {
+  const products = loadAllProducts();
+  let inserted = 0;
+  let updated = 0;
+
+  const now = new Date().toISOString();
+  products.forEach((product: any) => {
+    const sku = String(product.sku || "").trim();
+    const existing = sku ? get("SELECT * FROM products WHERE sku = ?", [sku]) : null;
+    const values = [
+      sku,
+      product.name || product.title || "",
+      product.description || "",
+      product.category || product.categoryName || "",
+      product.supplier || "",
+      product.unit || "Stück",
+      normalizeNumber(product.price),
+      normalizeNumber(product.cost || product.price * 0.74),
+      product.productUrl || product.url || "",
+      now,
+      now
+    ];
+
+    if (existing) {
+      run(`UPDATE products SET sku = ?, name = ?, description = ?, category = ?, supplier = ?, unit = ?, price = ?, cost = ?, productUrl = ?, updatedAt = ? WHERE id = ?`, [...values.slice(0, 10), existing.id]);
+      updated += 1;
+    } else {
+      run(`INSERT INTO products (sku, name, description, category, supplier, unit, price, cost, productUrl, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, values);
+      inserted += 1;
+    }
+  });
+
+  return { total: products.length, inserted, updated };
 }
 
 function buildQuery(sql: string, filters: Record<string, any>) {
@@ -552,6 +575,7 @@ export default {
   getSupplierHistory,
   getProducts,
   getProductById,
+  syncProductCatalog,
   createRequest,
   getRequests,
   createProject,

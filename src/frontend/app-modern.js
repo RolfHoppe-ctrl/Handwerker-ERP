@@ -12,9 +12,12 @@ const state = {
   deliveries: [],
   invoices: [],
   products: [],
+  catalogProducts: [],
+  catalogSources: [],
   suppliers: [],
   customers: [],
   reminders: [],
+  catalogCategories: [],
   projectLineItems: [],
   offerLineItems: []
 };
@@ -166,10 +169,18 @@ async function loadDashboardData() {
 }
 
 function updateDashboardMetrics() {
-  document.getElementById('openRequests').textContent = String(state.requests.filter(r => r.status !== 'Abgeschlossen').length);
-  document.getElementById('activeProjects').textContent = String(state.projects.filter(p => p.status === 'Aktiv').length);
-  document.getElementById('todayTours').textContent = String(state.tours.filter(t => t.date === new Date().toISOString().split('T')[0]).length);
+  const openRequestCount = state.requests.filter(r => r.status !== 'Abgeschlossen').length;
+  const activeProjectCount = state.projects.filter(p => p.status === 'Aktiv').length;
   const openInvoices = state.invoices.filter(i => i.status === 'Offen');
+  const todayTours = state.tours.filter(t => t.date === new Date().toISOString().split('T')[0]).length;
+
+  document.getElementById('openRequests').textContent = String(openRequestCount);
+  document.getElementById('count-hero-open-requests').textContent = String(openRequestCount);
+  document.getElementById('activeProjects').textContent = String(activeProjectCount);
+  document.getElementById('count-hero-active-projects').textContent = String(activeProjectCount);
+  document.getElementById('count-customers').textContent = String(state.customers.length);
+  document.getElementById('count-suppliers').textContent = String(state.suppliers.length);
+  document.getElementById('todayTours').textContent = String(todayTours);
   document.getElementById('openDemands').textContent = formatCurrency(openInvoices.reduce((sum, inv) => sum + (inv.amount || 0), 0));
   document.getElementById('count-requests').textContent = String(state.requests.length);
   document.getElementById('count-projects').textContent = String(state.projects.length);
@@ -177,6 +188,16 @@ function updateDashboardMetrics() {
   document.getElementById('count-orders').textContent = String(state.orders.length);
   document.getElementById('count-execution').textContent = String(state.tours.length + state.timesheets.length);
   document.getElementById('count-invoices').textContent = String(state.invoices.length);
+
+  document.getElementById('tile-requests-count').textContent = String(state.requests.length);
+  document.getElementById('tile-projects-count').textContent = String(state.projects.length);
+  document.getElementById('tile-offers-count').textContent = String(state.offers.length);
+  document.getElementById('tile-orders-count').textContent = String(state.orders.length);
+  document.getElementById('tile-customers-count').textContent = String(state.customers.length);
+  document.getElementById('tile-suppliers-count').textContent = String(state.suppliers.length);
+  document.getElementById('tile-execution-count').textContent = String(state.tours.length + state.timesheets.length);
+  document.getElementById('tile-invoices-count').textContent = String(state.invoices.length);
+  document.getElementById('tile-catalog-count').textContent = String(state.products.length + state.catalogProducts.length);
 }
 
 async function loadCustomers() {
@@ -188,47 +209,117 @@ async function loadCustomers() {
 function renderCustomerList() {
   const container = document.getElementById('customersList');
   if (!container) return;
-  container.innerHTML = state.customers.map(customer => `
+  const query = (document.getElementById('customerSearch')?.value || '').toLowerCase();
+  const customers = state.customers.filter(customer => {
+    if (!query) return true;
+    return [customer.name, customer.address, customer.email, customer.phone].some(field => String(field || '').toLowerCase().includes(query));
+  });
+  if (!customers.length) {
+    container.innerHTML = '<p class="empty-state">Keine Kunden gefunden. Nutze die Suche oder füge einen neuen Kunden hinzu.</p>';
+    return;
+  }
+  container.innerHTML = customers.map(customer => `
     <div class="list-item">
       <h4>${customer.name}</h4>
       <p>${customer.address || 'Keine Adresse'}</p>
       <p>${customer.email || 'Keine E-Mail'} · ${customer.phone || 'Keine Telefonnummer'}</p>
-      <button class="btn btn-secondary" onclick="loadCustomerHistory(${customer.id})">Historie anzeigen</button>
+      <div class="card-actions">
+        <button class="btn btn-secondary" onclick="openCustomerForm(${customer.id})">Bearbeiten</button>
+        <button class="btn btn-secondary" onclick="loadCustomerHistory(${customer.id})">Historie</button>
+      </div>
     </div>
   `).join('');
 }
 
 async function loadCustomerHistory(id) {
   const history = await fetchJson(`/customers/${id}/history`);
+  const customer = state.customers.find(item => item.id === Number(id));
   const container = document.getElementById('customerHistory');
   if (!container) return;
   container.innerHTML = `
-    <div class="card">
-      <h3>Historie von Kunde #${id}</h3>
+    <div class="card history-card">
+      <h3>Historie von ${customer ? customer.name : 'Kunde #' + id}</h3>
       <p><strong>Anfragen:</strong> ${history.requests.length}</p>
       <p><strong>Projekte:</strong> ${history.projects.length}</p>
       <p><strong>Angebote:</strong> ${history.offers.length}</p>
       <p><strong>Aufträge:</strong> ${history.orders.length}</p>
       <p><strong>Rechnungen:</strong> ${history.invoices.length}</p>
     </div>
+    <div class="history-grid">
+      <div class="history-panel">
+        <h4>Letzte Aktivitäten</h4>
+        <ul>
+          ${history.requests.slice(0, 3).map(item => `<li>Anfrage: ${item.description || 'Keine Beschreibung'} (${item.status || 'Offen'})</li>`).join('')}
+          ${history.projects.slice(0, 3).map(item => `<li>Projekt: ${item.projectName || 'Unbenannt'} (${item.status || 'Aktiv'})</li>`).join('')}
+          ${history.offers.slice(0, 3).map(item => `<li>Angebot #${item.id}: ${item.status || 'Offen'} – ${formatCurrency(item.total || 0)}</li>`).join('')}
+          ${history.orders.slice(0, 3).map(item => `<li>Auftrag #${item.id}: ${item.status || 'Offen'} – ${formatCurrency(item.total || 0)}</li>`).join('')}
+        </ul>
+      </div>
+      <div class="history-panel">
+        <h4>Offene Rechnungen</h4>
+        <ul>
+          ${history.invoices.filter(inv => inv.status === 'Offen').slice(0, 5).map(inv => `<li>Rechnung #${inv.id}: ${formatCurrency(inv.amount)} am ${inv.dueDate || 'kein Datum'}</li>`).join('') || '<li>Keine offenen Rechnungen</li>'}
+        </ul>
+      </div>
+    </div>
   `;
 }
 
-async function createCustomer(event) {
+function resetCustomerForm() {
+  const form = document.getElementById('customerForm');
+  if (!form) return;
+  form.querySelector('input[name="customerId"]').value = '';
+  form.querySelector('input[name="name"]').value = '';
+  form.querySelector('input[name="address"]').value = '';
+  form.querySelector('input[name="email"]').value = '';
+  form.querySelector('input[name="phone"]').value = '';
+  form.querySelector('textarea[name="notes"]').value = '';
+  document.getElementById('customerFormTitle').textContent = 'Kunde anlegen';
+}
+
+function openCustomerForm(customerId = null) {
+  resetCustomerForm();
+  if (customerId) {
+    const customer = state.customers.find(item => item.id === Number(customerId));
+    if (customer) {
+      const form = document.getElementById('customerForm');
+      form.querySelector('input[name="customerId"]').value = customer.id;
+      form.querySelector('input[name="name"]').value = customer.name || '';
+      form.querySelector('input[name="address"]').value = customer.address || '';
+      form.querySelector('input[name="email"]').value = customer.email || '';
+      form.querySelector('input[name="phone"]').value = customer.phone || '';
+      form.querySelector('textarea[name="notes"]').value = customer.notes || '';
+      document.getElementById('customerFormTitle').textContent = 'Kunde bearbeiten';
+    }
+  }
+  showForm('customerForm');
+}
+
+function cancelCustomerEdit() {
+  resetCustomerForm();
+  showForm('');
+}
+
+async function saveCustomer(event) {
   event.preventDefault();
-  const formData = new FormData(event.target);
-  await fetchJson('/customers', {
-    method: 'POST',
+  const form = event.target;
+  const formData = new FormData(form);
+  const id = formData.get('customerId');
+  const payload = {
+    name: formData.get('name'),
+    address: formData.get('address'),
+    email: formData.get('email'),
+    phone: formData.get('phone'),
+    notes: formData.get('notes')
+  };
+  const method = id ? 'PUT' : 'POST';
+  const path = id ? `/customers/${id}` : '/customers';
+  await fetchJson(path, {
+    method,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      name: formData.get('name'),
-      address: formData.get('address'),
-      email: formData.get('email'),
-      phone: formData.get('phone'),
-      notes: formData.get('notes')
-    })
+    body: JSON.stringify(payload)
   });
-  event.target.reset();
+  resetCustomerForm();
   showForm('');
   await loadCustomers();
 }
@@ -239,15 +330,32 @@ async function loadSuppliers() {
   updateSupplierSelects();
 }
 
+async function loadProducts() {
+  state.products = await fetchJson('/products');
+  updateProductSelects();
+}
+
 function renderSupplierList() {
   const container = document.getElementById('suppliersList');
   if (!container) return;
-  container.innerHTML = state.suppliers.map(supplier => `
+  const query = (document.getElementById('supplierSearch')?.value || '').toLowerCase();
+  const suppliers = state.suppliers.filter(supplier => {
+    if (!query) return true;
+    return [supplier.name, supplier.address, supplier.email, supplier.phone, supplier.website].some(field => String(field || '').toLowerCase().includes(query));
+  });
+  if (!suppliers.length) {
+    container.innerHTML = '<p class="empty-state">Keine Lieferanten gefunden. Nutze die Suche oder füge einen neuen Lieferanten hinzu.</p>';
+    return;
+  }
+  container.innerHTML = suppliers.map(supplier => `
     <div class="list-item">
       <h4>${supplier.name}</h4>
       <p>${supplier.address || 'Keine Adresse'}</p>
       <p>${supplier.email || 'Keine E-Mail'} · ${supplier.phone || 'Keine Telefonnummer'}</p>
-      <button class="btn btn-secondary" onclick="loadSupplierHistory(${supplier.id})">Historie anzeigen</button>
+      <div class="card-actions">
+        <button class="btn btn-secondary" onclick="openSupplierForm(${supplier.id})">Bearbeiten</button>
+        <button class="btn btn-secondary" onclick="loadSupplierHistory(${supplier.id})">Historie</button>
+      </div>
     </div>
   `).join('');
 }
@@ -257,30 +365,86 @@ async function loadSupplierHistory(id) {
   const container = document.getElementById('supplierHistory');
   if (!container) return;
   container.innerHTML = `
-    <div class="card">
+    <div class="card history-card">
       <h3>Historie von Lieferant #${id}</h3>
       <p><strong>Materialbestellungen:</strong> ${history.materialOrders.length}</p>
       <p><strong>Lieferungen:</strong> ${history.deliveries.length}</p>
     </div>
+    <div class="history-grid">
+      <div class="history-panel">
+        <h4>Letzte Bestellungen</h4>
+        <ul>
+          ${history.materialOrders.slice(0, 4).map(item => `<li>Bestellung #${item.id}: ${formatCurrency(item.totalPrice)} am ${item.deliveryDate || 'kein Datum'}</li>`).join('') || '<li>Keine Bestellungen</li>'}
+        </ul>
+      </div>
+      <div class="history-panel">
+        <h4>Letzte Lieferungen</h4>
+        <ul>
+          ${history.deliveries.slice(0, 4).map(item => `<li>Lieferung #${item.id}: ${item.quantity || 0} ${item.location || ''}</li>`).join('') || '<li>Keine Lieferungen</li>'}
+        </ul>
+      </div>
+    </div>
   `;
 }
 
-async function createSupplier(event) {
+function resetSupplierForm() {
+  const form = document.getElementById('supplierForm');
+  if (!form) return;
+  form.querySelector('input[name="supplierId"]').value = '';
+  form.querySelector('input[name="name"]').value = '';
+  form.querySelector('input[name="address"]').value = '';
+  form.querySelector('input[name="email"]').value = '';
+  form.querySelector('input[name="phone"]').value = '';
+  form.querySelector('input[name="website"]').value = '';
+  form.querySelector('textarea[name="notes"]').value = '';
+  document.getElementById('supplierFormTitle').textContent = 'Lieferant anlegen';
+}
+
+function openSupplierForm(supplierId = null) {
+  resetSupplierForm();
+  if (supplierId) {
+    const supplier = state.suppliers.find(item => item.id === Number(supplierId));
+    if (supplier) {
+      const form = document.getElementById('supplierForm');
+      form.querySelector('input[name="supplierId"]').value = supplier.id;
+      form.querySelector('input[name="name"]').value = supplier.name || '';
+      form.querySelector('input[name="address"]').value = supplier.address || '';
+      form.querySelector('input[name="email"]').value = supplier.email || '';
+      form.querySelector('input[name="phone"]').value = supplier.phone || '';
+      form.querySelector('input[name="website"]').value = supplier.website || '';
+      form.querySelector('textarea[name="notes"]').value = supplier.notes || '';
+      document.getElementById('supplierFormTitle').textContent = 'Lieferant bearbeiten';
+    }
+  }
+  showForm('supplierForm');
+}
+
+function cancelSupplierEdit() {
+  resetSupplierForm();
+  showForm('');
+}
+
+async function saveSupplier(event) {
   event.preventDefault();
-  const formData = new FormData(event.target);
-  await fetchJson('/suppliers', {
-    method: 'POST',
+  const form = event.target;
+  const formData = new FormData(form);
+  const id = formData.get('supplierId');
+  const payload = {
+    name: formData.get('name'),
+    address: formData.get('address'),
+    email: formData.get('email'),
+    phone: formData.get('phone'),
+    website: formData.get('website'),
+    notes: formData.get('notes')
+  };
+  const method = id ? 'PUT' : 'POST';
+  const path = id ? `/suppliers/${id}` : '/suppliers';
+  await fetchJson(path, {
+    method,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      name: formData.get('name'),
-      address: formData.get('address'),
-      email: formData.get('email'),
-      phone: formData.get('phone'),
-      website: formData.get('website'),
-      notes: formData.get('notes')
-    })
+    body: JSON.stringify(payload)
   });
-  event.target.reset();
+  resetSupplierForm();
   showForm('');
   await loadSuppliers();
 }
@@ -288,6 +452,7 @@ async function createSupplier(event) {
 async function loadRequests() {
   state.requests = await fetchJson('/requests');
   renderRequests();
+  updateRequestSelects();
 }
 
 function renderRequests() {
@@ -326,6 +491,7 @@ async function loadProjects() {
   renderProjects();
   updateProjectSelects();
   updateOfferFormSelects();
+  updateOrderSelects();
 }
 
 function renderProjects() {
@@ -521,6 +687,7 @@ function renderOfferLineItems() {
 async function loadOrders() {
   state.orders = await fetchJson('/orders');
   renderOrders();
+  updateOrderSelects();
 }
 
 function renderOrders() {
@@ -650,6 +817,7 @@ async function loadMaterialOrders() {
       <p>Gesamt: ${formatCurrency(order.totalPrice)}</p>
     </div>
   `).join('');
+  updateMaterialOrderSelects();
 }
 
 async function loadDeliveries() {
@@ -670,13 +838,16 @@ async function loadDeliveries() {
 async function createMaterialOrder(event) {
   event.preventDefault();
   const formData = new FormData(event.target);
+  const productId = Number(formData.get('productId')) || null;
+  const product = state.products.find(p => p.id === productId);
   await fetchJson('/material-orders', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      productId: Number(formData.get('productId')) || null,
+      productId,
       quantity: Number(formData.get('quantity')) || 0,
       supplierId: Number(formData.get('supplierId')) || null,
+      unitPrice: product?.price || 0,
       deliveryDate: formData.get('deliveryDate'),
       status: 'Bestellt'
     })
@@ -689,12 +860,14 @@ async function createMaterialOrder(event) {
 async function createDelivery(event) {
   event.preventDefault();
   const formData = new FormData(event.target);
+  const materialOrderId = Number(formData.get('orderingId')) || null;
+  const materialOrder = state.materialOrders.find(order => order.id === materialOrderId);
   await fetchJson('/deliveries', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      materialOrderId: Number(formData.get('orderingId')) || null,
-      supplierId: Number(formData.get('supplierId')) || null,
+      materialOrderId,
+      supplierId: materialOrder?.supplierId || null,
       quantity: Number(formData.get('quantity')) || 0,
       location: formData.get('location'),
       receivedDate: formData.get('receivedDate')
@@ -726,15 +899,18 @@ function renderInvoiceList() {
 async function createInvoice(event) {
   event.preventDefault();
   const formData = new FormData(event.target);
+  const orderId = Number(formData.get('orderId')) || null;
+  const order = state.orders.find(ord => ord.id === orderId);
   await fetchJson('/invoices', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      orderId: Number(formData.get('orderId')) || null,
+      orderId,
+      customerId: order?.customerId || null,
       invoiceNumber: formData.get('invoiceNumber'),
       date: formData.get('date'),
       paymentTerm: Number(formData.get('paymentTerm')) || 14,
-      amount: Number(formData.get('total')) || 0,
+      amount: order?.total || 0,
       status: 'Offen'
     })
   });
@@ -789,22 +965,114 @@ function renderDemands() {
   `;
 }
 
-async function loadCatalogProducts() {
+async function loadCatalogProducts(refresh = true) {
+  const address = document.getElementById('catalogAddress')?.value || catalogAddress;
   const search = document.getElementById('catalogSearch')?.value || '';
   const supplier = document.getElementById('catalogSupplierFilter')?.value || '';
+  const source = document.getElementById('catalogSourceFilter')?.value || '';
+  const category = document.getElementById('catalogCategoryFilter')?.value || '';
+  const minPrice = document.getElementById('catalogMinPriceFilter')?.value || '';
+  const maxPrice = document.getElementById('catalogMaxPriceFilter')?.value || '';
+  const availability = document.getElementById('catalogAvailabilityFilter')?.value || '';
+
+  if (refresh) {
+    await fetchJson('/catalog/refresh', { method: 'POST' });
+    await loadProducts();
+  }
+
   const params = new URLSearchParams();
-  params.set('address', catalogAddress);
+  params.set('address', address);
   if (search) params.set('q', search);
   if (supplier) params.set('supplier', supplier);
-  state.products = await fetchJson(`/catalog?${params.toString()}`);
+  if (category) params.set('category', category);
+  if (minPrice) params.set('minPrice', minPrice);
+  if (maxPrice) params.set('maxPrice', maxPrice);
+  if (availability) params.set('availability', availability);
+
+  const path = source ? `/catalog/source/${encodeURIComponent(source)}?${params.toString()}` : `/catalog?${params.toString()}`;
+  state.catalogProducts = await fetchJson(path);
+  document.getElementById('catalogAddressLabel').textContent = address;
+  updateCatalogCategories();
   renderCatalog();
   updateProductSelects();
+}
+
+function updateCatalogCategories() {
+  const categories = Array.from(new Set(state.catalogProducts.map(product => product.category).filter(Boolean)));
+  const select = document.getElementById('catalogCategoryFilter');
+  if (!select) return;
+  const current = select.value;
+  select.innerHTML = `<option value="">Alle Kategorien</option>` + categories.map(category => `<option value="${category}">${category}</option>`).join('');
+  if (current) select.value = current;
+}
+
+function sortCatalogSources(sources) {
+  const priority = [
+    'hornbach',
+    'bauhaus',
+    'toom',
+    'obi',
+    'cordes-graefe',
+    'heim-garten',
+    'baumaerkte'
+  ];
+  return [...sources].sort((a, b) => {
+    const aIndex = priority.indexOf(a.id);
+    const bIndex = priority.indexOf(b.id);
+    if (aIndex !== bIndex) {
+      return (aIndex === -1 ? 999 : aIndex) - (bIndex === -1 ? 999 : bIndex);
+    }
+    if (a.favorite !== b.favorite) {
+      return a.favorite ? -1 : 1;
+    }
+    return a.name.localeCompare(b.name);
+  });
+}
+
+async function loadCatalogSources() {
+  state.catalogSources = await fetchJson('/catalog/sources');
+  const sortedSources = sortCatalogSources(state.catalogSources);
+  const select = document.getElementById('catalogSourceFilter');
+  const container = document.getElementById('catalogSourcesList');
+  if (select) {
+    select.innerHTML = `<option value="">Alle Quellen</option>` + sortedSources.map(source => `<option value="${source.id}">${source.name}</option>`).join('');
+  }
+  if (container) {
+    container.innerHTML = sortedSources.map(source => `
+      <div class="list-item catalog-source ${source.favorite ? 'favorite-source' : ''}">
+        <h4>${source.name}</h4>
+        <div class="source-badges">
+          ${source.favorite ? '<span class="badge favorite-source">Rolfs Favorit</span>' : ''}
+          ${source.id === 'hornbach' || source.id === 'bauhaus' ? '<span class="badge top-source">Top Baumarkt</span>' : ''}
+        </div>
+        <p>${source.description}</p>
+        <p><strong>Quelle:</strong> ${source.website || source.supplier}</p>
+        <p><strong>Typ:</strong> ${source.type === 'aggregate' ? 'Aggregiert' : 'Einzeln'}</p>
+      </div>
+    `).join('');
+  }
+}
+
+function resetCatalogFilters() {
+  document.getElementById('catalogAddress').value = catalogAddress;
+  document.getElementById('catalogSearch').value = '';
+  document.getElementById('catalogSupplierFilter').value = '';
+  document.getElementById('catalogSourceFilter').value = '';
+  document.getElementById('catalogCategoryFilter').value = '';
+  document.getElementById('catalogMinPriceFilter').value = '';
+  document.getElementById('catalogMaxPriceFilter').value = '';
+  document.getElementById('catalogAvailabilityFilter').value = '';
+  loadCatalogProducts();
 }
 
 function renderCatalog() {
   const container = document.getElementById('catalogList');
   if (!container) return;
-  container.innerHTML = state.products.map(product => `
+  if (!state.catalogProducts.length) {
+    container.innerHTML = '<p class="empty-state">Keine Produkte gefunden. Bitte wähle andere Filter oder entferne die Suche.</p>';
+    return;
+  }
+  container.innerHTML = state.catalogProducts.map(product => `
     <div class="list-item">
       <h4>${product.name}</h4>
       <p>${product.description || 'Keine Beschreibung'}</p>
@@ -816,8 +1084,10 @@ function renderCatalog() {
       <p><strong>Abholung:</strong> ${product.pickup || '-'}</p>
       <p><strong>Lieferzeit:</strong> ${product.deliveryEstimate || '-'}</p>
       ${product.supplierUrl ? `<p><strong>Händlerlink:</strong> <a href="${product.supplierUrl}" target="_blank" rel="noreferrer noopener">Zum Produkt</a></p>` : ''}
-      <button class="btn btn-secondary" onclick="addProductToOffer(${product.id})">Für Angebot wählen</button>
-      <button class="btn btn-secondary" onclick="addProductToProject(${product.id})">Für Projekt wählen</button>
+      <div class="catalog-actions">
+        <button class="btn btn-secondary" onclick="addProductToOffer(${product.id})">Für Angebot wählen</button>
+        <button class="btn btn-secondary" onclick="addProductToProject(${product.id})">Für Projekt wählen</button>
+      </div>
     </div>
   `).join('');
 }
@@ -840,10 +1110,32 @@ function updateSupplierSelects() {
   });
 }
 
-function updateOfferFormSelects() {
-  document.querySelectorAll("select[name='projectId']").forEach(select => {
-    select.innerHTML = `<option value="">Projekt wählen</option>` + state.projects.map(project => `<option value="${project.id}">${project.projectName}</option>`).join('');
+function updateRequestSelects() {
+  document.querySelectorAll("select[name='requestId']").forEach(select => {
+    select.innerHTML = `<option value="">Anfrage wählen</option>` + state.requests.map(request => `<option value="${request.id}">${request.customerName || 'Anfrage #' + request.id}</option>`).join('');
   });
+}
+
+function updateProjectSelects() {
+  document.querySelectorAll("select[name='projectId']").forEach(select => {
+    select.innerHTML = `<option value="">Projekt wählen</option>` + state.projects.map(project => `<option value="${project.id}">${project.projectName || 'Projekt #' + project.id}</option>`).join('');
+  });
+}
+
+function updateOrderSelects() {
+  document.querySelectorAll("select[name='orderId']").forEach(select => {
+    select.innerHTML = `<option value="">Auftrag wählen</option>` + state.orders.map(order => `<option value="${order.id}">${order.id ? 'Auftrag #' + order.id : 'Auftrag'}</option>`).join('');
+  });
+}
+
+function updateMaterialOrderSelects() {
+  document.querySelectorAll("select[name='orderingId']").forEach(select => {
+    select.innerHTML = `<option value="">Bestellung wählen</option>` + state.materialOrders.map(order => `<option value="${order.id}">Bestellung #${order.id} (${order.status || 'Status'})</option>`).join('');
+  });
+}
+
+function updateOfferFormSelects() {
+  updateProjectSelects();
   document.querySelectorAll("select[name='customerId']").forEach(select => {
     select.innerHTML = `<option value="">Kunde wählen</option>` + state.customers.map(customer => `<option value="${customer.id}">${customer.name}</option>`).join('');
   });
@@ -852,14 +1144,17 @@ function updateOfferFormSelects() {
 document.addEventListener('DOMContentLoaded', async () => {
   setupNavigation();
   await Promise.all([
+    loadCatalogSources(),
     loadCatalogProducts(),
+    loadProducts(),
     loadCustomers(),
     loadSuppliers(),
     loadRequests(),
     loadProjects(),
     loadOrders(),
     loadInvoices(),
-    loadTours()
+    loadTours(),
+    loadMaterialOrders()
   ]);
   updateDashboardMetrics();
   renderOfferLineItems();

@@ -1,0 +1,20 @@
+[Unit]
+Description=Handwerker ERP Backend Service
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/rolf@hoppe.home/Codebox/Projects/Software/HandwerkerERP/src/backend
+ExecStart=/usr/bin/env npm run start
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+Environment=PORT=51390
+StandardOutput=journal
+StandardError=journal
+User=rolf
+Group=rolf
+
+[Install]
+WantedBy=multi-user.target

@@ -1,4 +1,8 @@
 [
   {"id": 1, "name": "Cordes & Graefe", "street": "Lieferweg 3", "zip": "11111", "city": "Lieferstadt", "email": "vertrieb@gconlineplus.de", "phone": "+49 111 222333", "website": "https://www.gconlineplus.de"},
-  {"id": 2, "name": "BauMarkt Nord", "street": "Baumarktstraße 10", "zip": "22222", "city": "Baumarktstadt", "email": "service@baumarktnord.de", "phone": "+49 222 333444"}
+  {"id": 2, "name": "Bauhaus", "street": "Am Baupark 12", "zip": "33333", "city": "Bauhausen", "email": "service@bauhaus.de", "phone": "+49 444 555666", "website": "https://www.bauhaus.info"},
+  {"id": 3, "name": "Hornbach", "street": "Hornbachallee 7", "zip": "44444", "city": "Holzstadt", "email": "kontakt@hornbach.de", "phone": "+49 555 666777", "website": "https://www.hornbach.de"},
+  {"id": 4, "name": "Toom", "street": "Toomring 9", "zip": "55555", "city": "Gartenstadt", "email": "info@toom.de", "phone": "+49 666 777888", "website": "https://www.toom.de"},
+  {"id": 5, "name": "Heim & Garten", "street": "Gartenallee 7", "zip": "27339", "city": "Riede", "email": "info@heimundgarten.de", "phone": "+49 333 444555", "website": "https://www.heimundgarten.de"},
+  {"id": 6, "name": "OBI", "street": "OBI-Straße 1", "zip": "55555", "city": "Baumarktstadt", "email": "service@obi.de", "phone": "+49 444 111222", "website": "https://www.obi.de"}
 ]

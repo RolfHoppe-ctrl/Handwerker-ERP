@@ -35,10 +35,22 @@ export function readProductCatalog(supplier?: string) {
   const cordesGraefe = JSON.parse(
     fs.readFileSync(path.resolve(productDataDir, "products-cordes-graefe.json"), "utf-8"),
   );
-  const baumaerkte = JSON.parse(
-    fs.readFileSync(path.resolve(productDataDir, "products-baumaerkte.json"), "utf-8"),
+  const bauhaus = JSON.parse(
+    fs.readFileSync(path.resolve(productDataDir, "products-bauhaus.json"), "utf-8"),
   );
-  const allProducts = [...cordesGraefe, ...baumaerkte];
+  const hornbach = JSON.parse(
+    fs.readFileSync(path.resolve(productDataDir, "products-hornbach.json"), "utf-8"),
+  );
+  const toom = JSON.parse(
+    fs.readFileSync(path.resolve(productDataDir, "products-toom.json"), "utf-8"),
+  );
+  const obi = JSON.parse(
+    fs.readFileSync(path.resolve(productDataDir, "products-obi.json"), "utf-8"),
+  );
+  const heimGarten = JSON.parse(
+    fs.readFileSync(path.resolve(productDataDir, "products-heim-garten.json"), "utf-8"),
+  );
+  const allProducts = [...cordesGraefe, ...bauhaus, ...hornbach, ...toom, ...obi, ...heimGarten];
 
   if (!supplier) return allProducts;
   return allProducts.filter((product: any) => product.supplier.toLowerCase().includes(supplier.toLowerCase()));
@@ -50,9 +62,33 @@ export function readCordesGraefeCatalog() {
   );
 }
 
-export function readBaumaerkteCatalog() {
+export function readBauhausCatalog() {
   return JSON.parse(
-    fs.readFileSync(path.resolve(productDataDir, "products-baumaerkte.json"), "utf-8"),
+    fs.readFileSync(path.resolve(productDataDir, "products-bauhaus.json"), "utf-8"),
+  );
+}
+
+export function readHornbachCatalog() {
+  return JSON.parse(
+    fs.readFileSync(path.resolve(productDataDir, "products-hornbach.json"), "utf-8"),
+  );
+}
+
+export function readToomCatalog() {
+  return JSON.parse(
+    fs.readFileSync(path.resolve(productDataDir, "products-toom.json"), "utf-8"),
+  );
+}
+
+export function readOBICatalog() {
+  return JSON.parse(
+    fs.readFileSync(path.resolve(productDataDir, "products-obi.json"), "utf-8"),
+  );
+}
+
+export function readHeimGartenCatalog() {
+  return JSON.parse(
+    fs.readFileSync(path.resolve(productDataDir, "products-heim-garten.json"), "utf-8"),
   );
 }
 

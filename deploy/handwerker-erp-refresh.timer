@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Handwerker ERP product catalog refresh twice daily
+
+[Timer]
+OnCalendar=*-*-* 05:00:00
+OnCalendar=*-*-* 12:00:00
+Persistent=true
+Unit=handwerker-erp-refresh.service
+
+[Install]
+WantedBy=timers.target
